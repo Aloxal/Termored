@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Termored - Monitoreo Térmico Inteligente</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+            color: white;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+            z-index: 1000;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #fb923c;
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.3s;
+        }
+
+        .btn-login:hover {
+            transform: scale(1.05);
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 150px 20px 80px;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            line-height: 1.2;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero .highlight {
+            color: #f97316;
+        }
+
+        .hero p {
+            font-size: 1.25rem;
+            color: #cbd5e1;
+            margin-bottom: 2rem;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.5rem;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.1rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(249, 115, 22, 0.4);
+        }
+
+        .hero-visual {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.2), rgba(239, 68, 68, 0.2));
+            border-radius: 1rem;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: #22c55e;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        /* Sections */
+        section {
+            padding: 80px 20px;
+        }
+
+        .section-alt {
+            background: rgba(30, 41, 59, 0.5);
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.25rem;
+            color: #cbd5e1;
+            max-width: 800px;
+            margin: 0 auto 3rem;
+        }
+
+        /* Grid Layouts */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+        }
+
+        .card {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: #f97316;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #ef4444;
+        }
+
+        .card p {
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        .card ul {
+            list-style: none;
+            color: #94a3b8;
+        }
+
+        .card ul li {
+            padding: 0.25rem 0;
+        }
+
+        /* Product Cards */
+        .product-card {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 2rem;
+            border-radius: 1rem;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .product-card:nth-child(1) {
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .product-card:nth-child(2) {
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .product-card:nth-child(3) {
+            border: 1px solid rgba(34, 197, 94, 0.3);
+        }
+
+        .product-card:hover {
+            transform: scale(1.05);
+        }
+
+        .product-card:nth-child(1):hover {
+            border-color: #f97316;
+        }
+
+        .product-card:nth-child(2):hover {
+            border-color: #3b82f6;
+        }
+
+        .product-card:nth-child(3):hover {
+            border-color: #22c55e;
+        }
+
+        .icon {
+            width: 3rem;
+            height: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Benefits */
+        .benefit-item {
+            display: flex;
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .benefit-item h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Target Market */
+        .target-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .target-item {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(239, 68, 68, 0.1));
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(249, 115, 22, 0.2);
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .target-item:hover {
+            border-color: #f97316;
+        }
+
+        /* Contact Form */
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: white;
+            font-size: 1rem;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #f97316;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .contact-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .info-item {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .info-item h3 {
+            margin-bottom: 0.5rem;
+        }
+
+        .info-item p {
+            color: #cbd5e1;
+        }
+
+        .cta-box {
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(239, 68, 68, 0.1));
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(249, 115, 22, 0.2);
+            margin-top: 2rem;
+        }
+
+        .cta-box h3 {
+            color: #fb923c;
+            margin-bottom: 0.5rem;
+        }
+
+        .cta-box p {
+            font-size: 0.875rem;
+            color: #cbd5e1;
+        }
+
+        /* Footer */
+        footer {
+            padding: 2rem;
+            border-top: 1px solid #475569;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        footer .logo {
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        /* Chatbot */
+        .chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1001;
+        }
+
+        .chatbot-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.3s;
+        }
+
+        .chatbot-button:hover {
+            transform: scale(1.1);
+        }
+
+        .chatbot-window {
+            position: absolute;
+            bottom: 80px;
+            right: 0;
+            width: 350px;
+            height: 500px;
+            background: #1e293b;
+            border-radius: 1rem;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-window.active {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-header h3 {
+            font-size: 1.1rem;
+        }
+
+        .chatbot-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chatbot-message {
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            max-width: 80%;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .chatbot-message.bot {
+            background: rgba(249, 115, 22, 0.2);
+            align-self: flex-start;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .chatbot-message.user {
+            background: rgba(59, 130, 246, 0.2);
+            align-self: flex-end;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .chatbot-options {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            border-top: 1px solid #475569;
+        }
+
+        .chatbot-option {
+            background: rgba(249, 115, 22, 0.2);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.3s;
+        }
+
+        .chatbot-option:hover {
+            background: rgba(249, 115, 22, 0.4);
+            border-color: #f97316;
+        }
+
+        /* Login Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1e293b;
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .modal h2 {
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #fca5a5;
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            padding: 120px 20px 80px;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #f97316, #ef4444);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .btn-logout {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(239, 68, 68, 0.4);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .stat-card h3 {
+            font-size: 0.875rem;
+            color: #94a3b8;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-change.positive {
+            color: #22c55e;
+        }
+
+        .stat-change.negative {
+            color: #ef4444;
+        }
+
+        .chart-container {
+            height: 400px;
+            position: relative;
+        }
+
+        .chart-container canvas {
+            max-height: 300px;
+        }
+
+        .sensor-list {
+            background: linear-gradient(135deg, #1e293b, #0f172a);
+            padding: 2rem;
+            border-radius: 1rem;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+
+        .sensor-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background: rgba(249, 115, 22, 0.1);
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .sensor-status {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.ok {
+            background: #22c55e;
+        }
+
+        .status-dot.warning {
+            background: #f59e0b;
+        }
+
+        .status-dot.critical {
+            background: #ef4444;
+        }
+
+        .page-content {
+            display: block;
+        }
+
+        .page-content.hidden {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: #1e293b;
+                flex-direction: column;
+                padding: 1rem;
+                border-top: 1px solid rgba(59, 130, 246, 0.2);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .hero-content {
+                grid-template-columns: 1fr;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .contact-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .chatbot-window {
+                width: calc(100vw - 40px);
+                right: -10px;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header>
+        <nav class="container">
+            <div class="logo">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+                </svg>
+                TERMORED
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#inicio" class="nav-link">Inicio</a></li>
+                <li><a href="#producto" class="nav-link">Producto</a></li>
+                <li><a href="#beneficios" class="nav-link">Beneficios</a></li>
+                <li><a href="#contacto" class="nav-link">Contacto</a></li>
+                <li><button class="btn-login" onclick="openLoginModal()">Iniciar Sesión</button></li>
+            </ul>
+            <button class="menu-toggle" id="menuToggle">☰</button>
+        </nav>
+    </header>
+
+    <!-- Landing Page Content -->
+    <div id="landingPage" class="page-content">
+        <!-- Hero Section -->
+        <section id="inicio" class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <div>
+                        <h1>Protege tu Infraestructura de <span class="highlight">Comunicaciones</span></h1>
+                        <p>Monitoreo térmico en tiempo real para prevenir fallos en cableado estructurado y garantizar
+                            la continuidad de tus servicios críticos.</p>
+                        <a href="#contacto" class="btn-primary">Solicita una Demo</a>
+                    </div>
+                    <div class="hero-visual">
+                        <svg width="100%" height="256" viewBox="0 0 24 24" fill="none" stroke="#f97316"
+                            stroke-width="1.5">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                        </svg>
+                        <div class="status-badge">Monitoreo Activo</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Problem Section -->
+        <section class="section-alt">
+            <div class="container">
+                <div style="text-align: center; margin-bottom: 3rem;">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2"
+                        style="margin: 0 auto 1rem;">
+                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                    <h2 class="section-title">El Problema que Resolvemos</h2>
+                    <p class="section-subtitle">El sobrecalentamiento en redes de cableado es un problema silencioso que
+                        genera costos millonarios</p>
+                </div>
+                <div class="grid-3">
+                    <div class="card">
+                        <h3>Fallos Inesperados</h3>
+                        <p>El sobrecalentamiento acelera el envejecimiento del aislamiento y causa interrupciones
+                            impredecibles</p>
+                    </div>
+                    <div class="card">
+                        <h3>Costos Elevados</h3>
+                        <p>Mantenimiento reactivo, reemplazos prematuros y tiempo de inactividad impactan tu presupuesto
+                        </p>
+                    </div>
+                    <div class="card">
+                        <h3>Degradación de Servicio</h3>
+                        <p>La calidad de señal se deteriora, afectando la productividad y satisfacción de usuarios</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Product Section -->
+        <section id="producto">
+            <div class="container">
+                <h2 class="section-title">Nuestra Solución Integral</h2>
+                <div class="grid-3">
+                    <div class="product-card">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2">
+                            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+                        </svg>
+                        <h3>Sensor Térmico</h3>
+                        <p>Dispositivo no intrusivo que detecta variaciones de temperatura en tiempo real a lo largo del
+                            cableado estructurado.</p>
+                        <ul>
+                            <li>✓ Instalación rápida y sencilla</li>
+                            <li>✓ Alta precisión de medición</li>
+                            <li>✓ Conectividad IoT integrada</li>
+                        </ul>
+                    </div>
+
+                    <div class="product-card">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2">
+                            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+                        </svg>
+                        <h3>Plataforma Digital</h3>
+                        <p>Dashboard intuitivo para visualización en tiempo real, alertas preventivas y reportes
+                            históricos detallados.</p>
+                        <ul>
+                            <li>✓ Acceso web y móvil</li>
+                            <li>✓ Alertas personalizables</li>
+                            <li>✓ API para integración</li>
+                        </ul>
+                    </div>
+
+                    <div class="product-card">
+                        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2">
+                            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                            <polyline points="16 7 22 7 22 13" />
+                        </svg>
+                        <h3>Evaluador de Latencia</h3>
+                        <p>Sistema para verificar fallos y desfaces en la calidad de señal en zonas críticas de alta
+                            densidad.</p>
+                        <ul>
+                            <li>✓ Diagnóstico automático</li>
+                            <li>✓ Mapeo de puntos críticos</li>
+                            <li>✓ Recomendaciones accionables</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Benefits Section -->
+        <section id="beneficios" class="section-alt">
+            <div class="container">
+                <h2 class="section-title">Beneficios para tu Organización</h2>
+                <div class="grid-2">
+                    <div class="benefit-item">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"
+                            style="flex-shrink: 0;">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        <div>
+                            <h3>Mantenimiento Predictivo</h3>
+                            <p>Pasa de un enfoque reactivo a preventivo, planificando intervenciones antes de que
+                                ocurran fallos críticos.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"
+                            style="flex-shrink: 0;">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        <div>
+                            <h3>Reducción de Costos</h3>
+                            <p>Disminuye gastos en reemplazos prematuros y<parameter name="old_str">
+                                    <p>Disminuye gastos en reemplazos prematuros y
+                                </parameter>
+                                <parameter name="new_str">
+                                    <p>Disminuye gastos en reemplazos prematuros y mantenimiento de emergencia hasta en
+                                        un 40%.</p>
+                        </div>
+                    </div>
+                    <div class="benefit-item">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"
+                            style="flex-shrink: 0;">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        <div>
+                            <h3>Mayor Disponibilidad</h3>
+                            <p>Garantiza la continuidad de servicios críticos minimizando interrupciones no
+                                planificadas.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"
+                            style="flex-shrink: 0;">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                            <polyline points="22 4 12 14.01 9 11.01" />
+                        </svg>
+                        <div>
+                            <h3>Sostenibilidad</h3>
+                            <p>Extiende la vida útil del cableado y reduce residuos materiales, contribuyendo al cuidado
+                                ambiental.</p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"
+                            style="flex-shrink: 0;">
+                            <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg>
+                        <div>
+                            <h3>Seguridad Mejorada</h3>
+                            <p>Previene riesgos de incendio y daños mayores causados por sobrecalentamiento excesivo.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="benefit-item">
+                        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"
+                            style="flex-shrink: 0;">
+                            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+                            <polyline points="16 7 22 7 22 13" />
+                        </svg>
+                        <div>
+                            <h3>ROI Comprobado</h3>
+                            <p>Recupera tu inversión en menos de 18 meses gracias al ahorro en mantenimiento y tiempo de
+                                inactividad.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Target Market -->
+        <section>
+            <div class="container">
+                <h2 class="section-title">Ideal para</h2>
+                <div class="target-grid">
+                    <div class="target-item">
+                        <h3>Centros de Datos</h3>
+                    </div>
+                    <div class="target-item">
+                        <h3>Operadores de Telecomunicaciones</h3>
+                    </div>
+                    <div class="target-item">
+                        <h3>Campus Universitarios</h3>
+                    </div>
+                    <div class="target-item">
+                        <h3>Edificios Corporativos</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contacto" class="section-alt">
+            <div class="container">
+                <h2 class="section-title">Contáctanos</h2>
+                <p class="section-subtitle">Agenda una demostración y descubre cómo Termored puede proteger tu
+                    infraestructura</p>
+
+                <div class="contact-grid">
+                    <div>
+                        <div class="form-group">
+                            <input type="text" id="nombre" placeholder="Nombre completo">
+                        </div>
+                        <div class="form-group">
+                            <input type="email" id="email" placeholder="Email corporativo">
+                        </div>
+                        <div class="form-group">
+                            <input type="text" id="empresa" placeholder="Empresa">
+                        </div>
+                        <div class="form-group">
+                            <textarea id="mensaje" placeholder="Cuéntanos sobre tu infraestructura"></textarea>
+                        </div>
+                        <button class="btn-primary" onclick="enviarFormulario()">Solicitar Demo</button>
+                    </div>
+
+                    <div class="contact-info">
+                        <div class="info-item">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f97316"
+                                stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                                <circle cx="12" cy="10" r="3" />
+                            </svg>
+                            <div>
+                                <h3>Ubicación</h3>
+                                <p>Cra. 8 #43-38, Chapinero</p>
+                                <p>Bogotá D.C., Colombia</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f97316"
+                                stroke-width="2">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+                                <polyline points="22,6 12,13 2,6" />
+                            </svg>
+                            <div>
+                                <h3>Email</h3>
+                                <p>contacto@termored.co</p>
+                                <p>ventas@termored.co</p>
+                            </div>
+                        </div>
+
+                        <div class="info-item">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f97316"
+                                stroke-width="2">
+                                <path
+                                    d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                            </svg>
+                            <div>
+                                <h3>Teléfono</h3>
+                                <p>+57 (601) 123-4567</p>
+                            </div>
+                        </div>
+
+                        <div class="cta-box">
+                            <h3>¿Listo para transformar tu infraestructura?</h3>
+                            <p>Únete a las organizaciones que ya confían en Termored para proteger sus redes críticas.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <div class="container">
+                <div class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
+                    </svg>
+                    TERMORED
+                </div>
+                <p>© 2025 Termored - Monitoreo Térmico Inteligente</p>
+                <p style="font-size: 0.875rem; margin-top: 0.5rem;">Universidad Distrital Francisco José de Caldas</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <div class="container">
+            <div class="dashboard-header">
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <div>
+                        <h2 id="userName">Usuario</h2>
+                        <p style="color: #94a3b8; font-size: 0.875rem;">Panel de Monitoreo</p>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="logout()">Cerrar Sesión</button>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="stat-card">
+                    <h3>TEMPERATURA PROMEDIO</h3>
+                    <div class="stat-value" style="color: #f97316;">38.5°C</div>
+                    <div class="stat-change positive">
+                        <span>↓</span> 2.3°C vs ayer
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>SENSORES ACTIVOS</h3>
+                    <div class="stat-value" style="color: #22c55e;">12/12</div>
+                    <div class="stat-change positive">
+                        <span>✓</span> Todos operativos
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>ALERTAS HOY</h3>
+                    <div class="stat-value" style="color: #f59e0b;">3</div>
+                    <div class="stat-change negative">
+                        <span>↑</span> +1 vs ayer
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <h3>TIEMPO ACTIVO</h3>
+                    <div class="stat-value" style="color: #3b82f6;">99.8%</div>
+                    <div class="stat-change positive">
+                        <span>✓</span> Excelente
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2" style="margin-bottom: 2rem;">
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Sensor de Temperatura</h3>
+                    <iframe width="100%" height="260" style="border: 1px solid rgba(249, 115, 22, 0.3); border-radius: 0.5rem;" src="https://thingspeak.com/channels/3185929/charts/1?bgcolor=%230f172a&color=%23f97316&dynamic=true&results=60&type=line&update=15"></iframe>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 1rem;">Sensor de Humedad</h3>
+                    <iframe width="100%" height="260" style="border: 1px solid rgba(249, 115, 22, 0.3); border-radius: 0.5rem;" src="https://thingspeak.com/channels/3185929/charts/2?bgcolor=%230f172a&color=%23f97316&dynamic=true&results=60&type=line&update=15"></iframe>
+                </div>
+            </div>
+
+            <div style="height: 280px; position: relative; margin-bottom: 2rem;">
+                <canvas id="temperatureChart"></canvas>
+            </div>
+
+            <div class="sensor-list">
+                
+                <h2 style="margin-bottom: 1.5rem;">Estado de Sensores</h2>
+
+                <div class="sensor-item">
+                    <div>
+                        <h3>Sensor 1 - Rack Principal</h3>
+                        <p style="color: #94a3b8; font-size: 0.875rem;">Temperatura: 36.2°C</p>
+                    </div>
+                    <div class="sensor-status">
+                        <div class="status-dot ok"></div>
+                        <span style="color: #22c55e;">Normal</span>
+                    </div>
+                </div>
+
+                <div class="sensor-item">
+                    <div>
+                        <h3>Sensor 2 - Sala de Servidores</h3>
+                        <p style="color: #94a3b8; font-size: 0.875rem;">Temperatura: 41.8°C</p>
+                    </div>
+                    <div class="sensor-status">
+                        <div class="status-dot warning"></div>
+                        <span style="color: #f59e0b;">Advertencia</span>
+                    </div>
+                </div>
+
+                <div class="sensor-item">
+                    <div>
+                        <h3>Sensor 3 - Área de Comunicaciones</h3>
+                        <p style="color: #94a3b8; font-size: 0.875rem;">Temperatura: 34.5°C</p>
+                    </div>
+                    <div class="sensor-status">
+                        <div class="status-dot ok"></div>
+                        <span style="color: #22c55e;">Normal</span>
+                    </div>
+                </div>
+
+                <div class="sensor-item">
+                    <div>
+                        <h3>Sensor 4 - Pasillo Principal</h3>
+                        <p style="color: #94a3b8; font-size: 0.875rem;">Temperatura: 37.9°C</p>
+                    </div>
+                    <div class="sensor-status">
+                        <div class="status-dot ok"></div>
+                        <span style="color: #22c55e;">Normal</span>
+                    </div>
+                </div>
+
+                <div class="sensor-item">
+                    <div>
+                        <h3>Sensor 5 - Zona Norte</h3>
+                        <p style="color: #94a3b8; font-size: 0.875rem;">Temperatura: 39.2°C</p>
+                    </div>
+                    <div class="sensor-status">
+                        <div class="status-dot ok"></div>
+                        <span style="color: #22c55e;">Normal</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeLoginModal()">×</button>
+            <h2>Iniciar Sesión</h2>
+            <div class="error-message" id="errorMessage">Usuario o contraseña incorrectos</div>
+            <div class="form-group">
+                <input type="text" id="loginUsername" placeholder="Usuario">
+            </div>
+            <div class="form-group">
+                <input type="password" id="loginPassword" placeholder="Contraseña">
+            </div>
+            <button class="btn-primary" style="width: 100%;" onclick="login()">Ingresar</button>
+            <p style="text-align: center; margin-top: 1rem; color: #94a3b8; font-size: 0.875rem;">
+                Usuarios de prueba: admin / termored123 | user / user123
+            </p>
+        </div>
+    </div>
+
+    <!-- Chatbot -->
+    <div class="chatbot-container">
+        <button class="chatbot-button" onclick="toggleChatbot()">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            </svg>
+        </button>
+
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <h3>Asistente Termored</h3>
+                <button class="chatbot-close" onclick="toggleChatbot()">×</button>
+            </div>
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="chatbot-message bot">
+                    ¡Hola! Soy el asistente virtual de Termored. ¿En qué puedo ayudarte hoy?
+                </div>
+            </div>
+            <div class="chatbot-options" id="chatbotOptions">
+                <button class="chatbot-option" onclick="handleChatOption('info')">
+                    📋 Información del producto
+                </button>
+                <button class="chatbot-option" onclick="handleChatOption('precio')">
+                    💰 Precios y planes
+                </button>
+                <button class="chatbot-option" onclick="handleChatOption('soporte')">
+                    🔧 Soporte técnico
+                </button>
+                <button class="chatbot-option" onclick="handleChatOption('whatsapp')">
+                    📱 Contactar por WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Usuarios predefinidos
+        const users = {
+            'admin': {
+                password: 'termored123',
+                name: 'Administrador',
+                avatar: 'A'
+            },
+            'user': {
+                password: 'user123',
+                name: 'Usuario Demo',
+                avatar: 'U'
+            },
+            'carlos': {
+                password: 'carlos123',
+                name: 'Carlos Ramírez',
+                avatar: 'C'
+            }
+        };
+
+        // Mobile menu toggle
+        const menuToggle = document.getElementById('menuToggle');
+        const navLinks = document.getElementById('navLinks');
+
+        menuToggle.addEventListener('click', () => {
+            navLinks.classList.toggle('active');
+        });
+
+        // Close menu when clicking a link
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.classList.remove('active');
+            });
+        });
+
+        // Form submission
+        function enviarFormulario() {
+            const nombre = document.getElementById('nombre').value;
+            const email = document.getElementById('email').value;
+            const empresa = document.getElementById('empresa').value;
+            const mensaje = document.getElementById('mensaje').value;
+
+            if (nombre && email && empresa && mensaje) {
+                alert('¡Gracias por tu interés! Nos pondremos en contacto contigo pronto.');
+                document.getElementById('nombre').value = '';
+                document.getElementById('email').value = '';
+                document.getElementById('empresa').value = '';
+                document.getElementById('mensaje').value = '';
+            } else {
+                alert('Por favor completa todos los campos');
+            }
+        }
+
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Login Modal
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.add('active');
+            document.getElementById('errorMessage').classList.remove('active');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('errorMessage').classList.remove('active');
+        }
+
+        function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorMessage = document.getElementById('errorMessage');
+
+            if (users[username] && users[username].password === password) {
+                // Login exitoso
+                closeLoginModal();
+                document.getElementById('landingPage').classList.add('hidden');
+                document.getElementById('dashboard').classList.add('active');
+                document.getElementById('userName').textContent = users[username].name;
+                document.getElementById('userAvatar').textContent = users[username].avatar;
+
+                // Inicializar gráfica
+                initChart();
+            } else {
+                errorMessage.classList.add('active');
+            }
+        }
+
+        function logout() {
+            document.getElementById('landingPage').classList.remove('hidden');
+            document.getElementById('dashboard').classList.remove('active');
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        // Chatbot
+        function toggleChatbot() {
+            document.getElementById('chatbotWindow').classList.toggle('active');
+        }
+
+        function addBotMessage(message) {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chatbot-message bot';
+            messageDiv.textContent = message;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function addUserMessage(message) {
+            const messagesContainer = document.getElementById('chatbotMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'chatbot-message user';
+            messageDiv.textContent = message;
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function handleChatOption(option) {
+            switch (option) {
+                case 'info':
+                    addUserMessage('Información del producto');
+                    setTimeout(() => {
+                        addBotMessage('Termored ofrece un sistema completo de monitoreo térmico que incluye: sensores de alta precisión, plataforma web/móvil con alertas en tiempo real y evaluador de latencia. Perfecto para centros de datos, operadores de telecomunicaciones y edificios corporativos.');
+                    }, 500);
+                    break;
+
+                case 'precio':
+                    addUserMessage('Precios y planes');
+                    setTimeout(() => {
+                        addBotMessage('Ofrecemos planes personalizados según el tamaño de tu infraestructura. Planes desde $999 USD/mes que incluyen hardware, software y soporte. ¿Te gustaría que un asesor te contacte para una cotización personalizada?');
+                    }, 500);
+                    break;
+
+                case 'soporte':
+                    addUserMessage('Soporte técnico');
+                    setTimeout(() => {
+                        addBotMessage('Nuestro equipo de soporte está disponible 24/7. Puedes contactarnos por email a soporte@termored.co o llamarnos al +57 (601) 123-4567. También puedes iniciar sesión en tu panel para ver el estado de tus sensores en tiempo real.');
+                    }, 500);
+                    break;
+
+                case 'whatsapp':
+                    addUserMessage('Contactar por WhatsApp');
+                    setTimeout(() => {
+                        addBotMessage('¡Perfecto! Te redirigiré a nuestro WhatsApp donde un asesor te atenderá personalmente.');
+                        setTimeout(() => {
+                            window.open('https://wa.me/573001234567?text=Hola, me interesa conocer más sobre Termored', '_blank');
+                        }, 1000);
+                    }, 500);
+                    break;
+            }
+        }
+
+        // Chart.js
+        let temperatureChart;
+
+        function initChart() {
+            const ctx = document.getElementById('temperatureChart');
+            if (ctx && !temperatureChart) {
+                // Datos simulados de temperatura
+                const hours = [];
+                const temperatures = [];
+                const now = new Date();
+
+                for (let i = 23; i >= 0; i--) {
+                    const hour = new Date(now.getTime() - (i * 60 * 60 * 1000));
+                    hours.push(hour.getHours() + ':00');
+                    temperatures.push(32 + Math.random() * 12); // Temperaturas entre 32-44°C
+                }
+
+                temperatureChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: hours,
+                        datasets: [{
+                            label: 'Temperatura (°C)',
+                            data: temperatures,
+                            borderColor: '#f97316',
+                            backgroundColor: 'rgba(249, 115, 22, 0.1)',
+                            borderWidth: 2,
+                            fill: true,
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: {
+                                    color: '#fff'
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 30,
+                                max: 50,
+                                ticks: {
+                                    color: '#94a3b8'
+                                },
+                                grid: {
+                                    color: 'rgba(148, 163, 184, 0.1)'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: '#94a3b8'
+                                },
+                                grid: {
+                                    color: 'rgba(148, 163, 184, 0.1)'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // Actualizar datos cada 5 segundos (simulación)
+                setInterval(() => {
+                    temperatureChart.data.datasets[0].data.shift();
+                    temperatureChart.data.datasets[0].data.push(32 + Math.random() * 12);
+                    temperatureChart.data.labels.shift();
+                    const now = new Date();
+                    temperatureChart.data.labels.push(now.getHours() + ':' + now.getMinutes());
+                    temperatureChart.update();
+                }, 5000);
+            }
+        }
+
+        // Enter key para login
+        document.getElementById('loginPassword')?.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+    </script>
+    <div>
+        <h3>Reducción de Costos</h3>
+        <p>Disminuye gastos en reemplazos prematuros y mantenimiento de emergencia hasta en un 40%.</p>
+    </div>
+
+    </div>
